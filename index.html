@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY STEP! ♡ Dress Up</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Meiryo",sans-serif;color:#765d83;background:linear-gradient(135deg,#fff0f8,#eee5ff,#e5f7ff)}
+.app{max-width:1100px;margin:auto;padding:15px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.logo{font-size:25px;font-weight:900;color:#a17bb5}
+.points{background:white;border-radius:30px;padding:12px 18px;color:#c5a354;font-weight:bold}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#ffffffd9;padding:7px;border-radius:18px;margin-bottom:15px}
+nav button{border:0;background:transparent;padding:13px 5px;border-radius:13px;color:#927ba0;font-weight:bold;cursor:pointer}
+nav button.active{background:#eddef8;color:#956eaa}
+.page{display:none}
+.page.active{display:block}
+.main{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card{background:#ffffffdf;border:2px solid white;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 5px 18px #a58cb51a}
+.title{font-weight:900;color:#9876a8;margin-bottom:12px}
+.stage{height:530px;position:relative;overflow:hidden;border:5px solid white;border-radius:25px;background:linear-gradient(145deg,#f5d8ee,#dcd0fa,#c9eefa);display:flex;align-items:center;justify-content:center}
+.stage:after{content:"";position:absolute;inset:12px;border:1px solid #ffffffa0;border-radius:18px;pointer-events:none}
+.stageTitle{position:absolute;top:18px;left:18px;z-index:5;color:white;font-weight:bold;text-shadow:0 1px 5px #9578a7}
+.character{height:84%;max-width:90%;object-fit:contain;position:relative;z-index:1;pointer-events:none;user-select:none}
+.accessoryLayer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.accessory{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;line-height:1}
+.accessory.selected{outline:2px dashed white;background:#ffffff55;border-radius:8px}
+.nameTag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:white;border-radius:30px;padding:10px 22px;font-weight:bold;white-space:nowrap;z-index:5}
+.big{font-size:35px;font-weight:900;color:#80b7c7}
+.gold{color:#d0ad61}
+.muted{font-size:12px;color:#aa9bb3}
+input[type=number]{width:100%;padding:12px;border:1px solid #eadfed;border-radius:12px;color:#765d83}
+button{cursor:pointer}
+.primary{border:0;border-radius:12px;background:#9bcde0;color:white;font-weight:bold;padding:12px 15px}
+.soft{border:0;border-radius:12px;background:#f2e8f8;color:#9576a5;padding:9px 12px;font-weight:bold}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.progress{height:10px;background:#f1eaf2;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#f3b9d7,#c6b5ee)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:white;border-radius:17px;padding:13px}
+.stat strong{display:block;font-size:25px;color:#80b7c7}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.item{background:white;border:1px solid #f0e6f2;border-radius:14px;padding:8px;text-align:center}
+.item img{width:100%;height:120px;object-fit:contain;background:#faf6fc;border-radius:10px}
+.item strong{display:block;font-size:12px;margin:7px 0}
+.item small{font-size:10px;color:#aa9bb3}
+.item button{width:100%;margin-top:7px;border:0;background:#eee2f5;color:#8e6ca2;border-radius:9px;padding:8px;font-weight:bold;font-size:11px}
+.item button:disabled{background:#e8f3eb;color:#76a17e}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:20px;background:#f7f0fa;color:#977ca7;padding:9px 14px;font-weight:bold}
+.tabs button.active{background:#a98abc;color:white}
+.emojiGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.emojiBtn{border:1px solid #f0e5f3;background:white;border-radius:12px;height:48px;font-size:25px}
+.status{font-size:12px;color:#987fa6;margin-top:10px}
+@media(max-width:700px){.main{grid-template-columns:1fr}.stage{height:460px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">MY STEP! ♡</div>
+ <div class="points">⭐ <span id="pointsTop">0</span> P</div>
+</header>
+
+<nav>
+ <button class="active" data-page="home">🏠 ホーム</button>
+ <button data-page="shop">🛍️ ショップ</button>
+ <button data-page="dress">🎀 着せ替え</button>
+ <button data-page="share">💌 共有</button>
+</nav>
+
+<section class="page active" id="home">
+ <div class="main">
+  <div>
+   <div class="stage">
+    <div class="stageTitle">MY LITTLE AVATAR</div>
+    <img id="homeCharacter" class="character">
+    <div id="homeAccessories" class="accessoryLayer"></div>
+    <div class="nameTag">MY CHARACTER ♡</div>
+   </div>
+   <div class="stats" style="margin-top:10px">
+    <div class="stat">
+     <span class="muted">👟 今日の歩数（毎日0時にリセット）</span>
+     <strong id="stepsTotal">0</strong>
+     <span class="muted">歩</span>
+    </div>
+    <div class="stat">
+     <span class="muted">⭐ 所持ポイント</span>
+     <strong id="pointsTotal">0</strong>
+     <span class="muted">P</span>
+    </div>
+   </div>
+  </div>
+
+  <div>
+   <div class="card">
+    <div class="title">🌷 今日の目標</div>
+    <div class="muted" id="goalText">あと5,000歩で目標達成！</div>
+    <div class="progress"><div id="goalBar"></div></div>
+   </div>
+
+   <div class="card">
+    <div class="title">👟 歩数を記録しよう</div>
+    <p class="muted">歩いた歩数を入力してポイントをゲット！</p>
+    <div class="row">
+     <input id="stepInput" type="number" min="1" placeholder="歩数を入力">
+     <button class="primary" id="addSteps">追加する</button>
+    </div>
+    <div class="tools" style="margin-top:10px">
+     <button class="soft" data-add="100">+100</button>
+     <button class="soft" data-add="500">+500</button>
+     <button class="soft" data-add="1000">+1000</button>
+    </div>
+    <div class="status" id="stepStatus">1歩＝1ポイント</div>
+   </div>
+
+   <div class="card">
+    <div class="title">💗 今日のメッセージ</div>
+    <p class="muted">歩いてポイントを集めて、お気に入りのコーデを見つけよう！</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="shop">
+ <div class="card">
+  <div class="title">🛍️ MY SHOP</div>
+  <p class="muted">ポイントを使って好きなアイテムを購入しよう！</p>
+  <div class="tabs">
+   <button class="active" data-shop="characters">👗 キャラクター・衣装</button>
+   <button data-shop="accessories">✨ アクセサリー</button>
+  </div>
+  <div class="grid" id="shopGrid"></div>
+  <div class="status" id="shopStatus"></div>
+ </div>
+</section>
+
+<section class="page" id="dress">
+ <div class="main">
+  <div>
+   <div class="stage">
+    <div class="stageTitle">DRESS UP ROOM</div>
+    <img id="dressCharacter" class="character">
+    <div id="dressAccessories" class="accessoryLayer"></div>
+    <div class="nameTag">MY CHARACTER ♡</div>
+   </div>
+  </div>
+
+  <div>
+   <div class="card">
+    <div class="title">👗 持っている衣装</div>
+    <div class="grid" id="wardrobe"></div>
+   </div>
+
+   <div class="card">
+    <div class="title">🎀 アクセサリー</div>
+    <p class="muted">絵文字をタップして追加。追加した絵文字はドラッグで動かせます。</p>
+    <div class="emojiGrid" id="ownedAccessories"></div>
+   </div>
+
+   <div class="card">
+    <div class="title">選択中のアクセサリー</div>
+    <p class="muted" id="selectedInfo">アクセサリーを追加してね。</p>
+    <input type="range" id="sizeRange" min="20" max="100" value="42" style="width:100%">
+    <div class="row" style="margin-top:10px">
+     <button class="soft" id="removeAccessory">選択したものを外す</button>
+     <button class="soft" id="clearAccessories">全部外す</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="share">
+ <div class="card">
+  <div class="title">💌 作品を共有しよう</div>
+  <p class="muted">ポイント、購入したアイテム、着せ替えの状態をファイルに保存できます。</p>
+  <button class="primary" id="exportBtn">作品を書き出す</button>
+  <br><br>
+  <label class="primary">
+   友達の作品を読み込む
+   <input type="file" id="importFile" accept=".json" hidden>
+  </label>
+  <p class="muted">読み込みを行うと、現在の端末データが置き換わります。キャラクター画像は共有ファイルに含まれません。MY_STEPSフォルダ直下に同じ画像ファイルを用意してください。</p>
+  <div class="status" id="shareStatus"></div>
+ </div>
+</section>
+
+</div>
+
+<script>
+const IMAGES={
+ white:"white.jpg",
+ mint:"mint.jpg",
+ red:"red.jpg",
+ purple:"purple.jpg",
+ black:"black.jpg",
+ bear:"bear.jpg"
+};
+
+const CHARACTERS=[
+ {id:"white",name:"ホワイト",price:0},
+ {id:"mint",name:"ミントドレス",price:200},
+ {id:"red",name:"赤チェック",price:200},
+ {id:"purple",name:"ラベンダー",price:200},
+ {id:"black",name:"ブラック",price:200},
+ {id:"bear",name:"くまパーカー",price:200}
+];
+
+const ACCESSORIES=[
+ ["🎀","リボン"],["👑","王冠"],["🦋","ちょうちょ"],
+ ["🌸","さくら"],["💗","ハート"],["⭐","星"],
+ ["🐰","うさぎ"],["🪽","天使の羽"],["💎","宝石"],
+ ["🌷","チューリップ"],["🍓","いちご"],["🧸","くま"],
+ ["☁️","雲"],["🌙","月"],["✨","きらきら"],
+ ["🍒","さくらんぼ"],["🪄","魔法の杖"],["🦢","白鳥"],
+ ["🐱","ねこ"],["💐","花束"],["🍬","キャンディ"],
+ ["🫧","シャボン玉"],["🧁","カップケーキ"],["🐾","足あと"],
+ ["🎧","ヘッドホン"],["🌈","虹"],["🍀","クローバー"],
+ ["🩷","ピンクハート"],["🕊️","はと"],["🪞","鏡"]
+].map((a,i)=>({id:"acc"+i,emoji:a[0],name:a[1],price:50}));
+
+const DEFAULT={
+ steps:0,todaySteps:0,
+ stepDate:new Date().toLocaleDateString("sv-SE"),
+ points:0,owned:["white"],current:"white",
+ ownedAccessories:[],placed:[],selected:null
+};
+
+function todayKey(){return new Date().toLocaleDateString("sv-SE");}
+function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("MY_STEP_DATA")||"null");
+  if(!saved||typeof saved!=="object")return JSON.parse(JSON.stringify(DEFAULT));
+  const loaded={...DEFAULT,...saved};
+  if(!Array.isArray(loaded.owned))loaded.owned=["white"];
+  if(!Array.isArray(loaded.ownedAccessories))loaded.ownedAccessories=[];
+  if(!Array.isArray(loaded.placed))loaded.placed=[];
+  if(!CHARACTERS.some(x=>x.id===loaded.current))loaded.current="white";
+  if(!Number.isSafeInteger(loaded.steps)||loaded.steps<0)loaded.steps=0;
+  if(!Number.isSafeInteger(loaded.points)||loaded.points<0)loaded.points=0;
+  if(!Number.isSafeInteger(loaded.todaySteps)||loaded.todaySteps<0)loaded.todaySteps=0;
+  if(loaded.stepDate!==todayKey()){
+   loaded.todaySteps=0;
+   loaded.stepDate=todayKey();
+  }
+  loaded.owned=[...new Set(["white",...loaded.owned.filter(id=>CHARACTERS.some(x=>x.id===id))])];
+  loaded.ownedAccessories=[...new Set(loaded.ownedAccessories.filter(id=>ACCESSORIES.some(x=>x.id===id)))];
+  loaded.placed=loaded.placed.filter(x=>x&&typeof x.id==="string"&&typeof x.emoji==="string")
+   .map(x=>({id:x.id,emoji:x.emoji,x:clamp(Number(x.x)||50,2,98),y:clamp(Number(x.y)||30,2,98),size:clamp(Number(x.size)||42,20,100)}));
+  if(!loaded.placed.some(x=>x.id===loaded.selected))loaded.selected=null;
+  return loaded;
+ }catch(e){
+  console.warn("保存データを読み込めませんでした",e);
+  return JSON.parse(JSON.stringify(DEFAULT));
+ }
+}
+
+let data=loadData();
+let shopMode="characters";
+let drag=null;
+
+function save(){
+ try{localStorage.setItem("MY_STEP_DATA",JSON.stringify(data));}
+ catch(e){console.warn("データを保存できませんでした",e);}
+}
+
+function render(){
+ document.getElementById("pointsTop").textContent=data.points.toLocaleString();
+ document.getElementById("stepsTotal").textContent=data.todaySteps.toLocaleString();
+ document.getElementById("pointsTotal").textContent=data.points.toLocaleString();
+
+ document.getElementById("homeCharacter").src=IMAGES[data.current];
+ document.getElementById("dressCharacter").src=IMAGES[data.current];
+ document.getElementById("homeCharacter").alt="キャラクター画像";
+ document.getElementById("dressCharacter").alt="キャラクター画像";
+
+ const remain=Math.max(0,5000-data.todaySteps%5000);
+ document.getElementById("goalText").textContent=
+  remain===5000?"5,000歩を目指そう！":"次の目標まであと"+remain+"歩！";
+ document.getElementById("goalBar").style.width=(data.todaySteps%5000/5000*100)+"%";
+
+ renderAccessories("homeAccessories");
+ renderAccessories("dressAccessories");
+ renderShop();
+ renderWardrobe();
+ renderOwnedAccessories();
+ renderSelection();
+ save();
+}
+
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
+  document.getElementById(btn.dataset.page).classList.add("active");
+  btn.classList.add("active");
+ });
+});
+
+function addSteps(value){
+ const n=Number(value);
+ if(!Number.isSafeInteger(n)||n<=0||n>100000){
+  document.getElementById("stepStatus").textContent="1〜100,000の整数を入力してください。";
+  return;
+ }
+ if(data.stepDate!==todayKey()){
+  data.todaySteps=0;
+  data.stepDate=todayKey();
+ }
+ if(!Number.isSafeInteger(data.steps+n)||!Number.isSafeInteger(data.points+n)){
+  document.getElementById("stepStatus").textContent="数値が大きすぎます。";
+  return;
+ }
+ data.steps+=n;
+ data.todaySteps+=n;
+ data.points+=n;
+ document.getElementById("stepInput").value="";
+ render();
+ document.getElementById("stepStatus").textContent=n.toLocaleString()+"歩を記録！ "+n.toLocaleString()+"P獲得！";
+}
+
+document.getElementById("addSteps").onclick=()=>addSteps(document.getElementById("stepInput").value);
+document.getElementById("stepInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addSteps(e.target.value);
+});
+document.querySelectorAll("[data-add]").forEach(b=>{b.onclick=()=>addSteps(b.dataset.add);});
+
+document.querySelectorAll("[data-shop]").forEach(b=>{
+ b.onclick=()=>{
+  shopMode=b.dataset.shop;
+  document.querySelectorAll("[data-shop]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  renderShop();
+ };
+});
+
+function renderShop(){
+ const grid=document.getElementById("shopGrid");
+ grid.innerHTML="";
+ const list=shopMode==="characters"?CHARACTERS:ACCESSORIES;
+
+ list.forEach(item=>{
+  const owned=shopMode==="characters"?data.owned.includes(item.id):data.ownedAccessories.includes(item.id);
+  const card=document.createElement("div");
+  card.className="item";
+
+  if(shopMode==="characters"){
+   const img=document.createElement("img");
+   img.src=IMAGES[item.id];
+   img.alt=item.name;
+   img.onerror=()=>{
+    img.style.display="none";
+    const msg=document.createElement("div");
+    msg.textContent="画像が見つかりません";
+    msg.className="muted";
+    msg.style.padding="45px 0";
+    img.parentElement.insertBefore(msg,img);
+   };
+   card.appendChild(img);
+  }else{
+   const emoji=document.createElement("div");
+   emoji.style.cssText="height:120px;display:grid;place-items:center;font-size:55px;background:#faf6fc;border-radius:10px";
+   emoji.textContent=item.emoji;
+   card.appendChild(emoji);
+  }
+
+  const name=document.createElement("strong");
+  name.textContent=item.name;
+  card.appendChild(name);
+
+  const price=document.createElement("small");
+  price.textContent=item.price===0?"無料":item.price+" P";
+  card.appendChild(price);
+
+  const btn=document.createElement("button");
+  btn.textContent=owned?"購入済み":item.price+"Pで購入";
+  btn.disabled=owned;
+  btn.onclick=()=>buy(item,shopMode);
+  card.appendChild(btn);
+  grid.appendChild(card);
+ });
+}
+
+function buy(item,type){
+ const owned=type==="characters"?data.owned.includes(item.id):data.ownedAccessories.includes(item.id);
+ if(owned)return;
+
+ if(data.points<item.price){
+  document.getElementById("shopStatus").textContent="ポイントが足りません。あと"+(item.price-data.points)+"P必要です。";
+  return;
+ }
+ if(!confirm(item.name+"を購入しますか？"))return;
+
+ data.points-=item.price;
+ if(type==="characters")data.owned.push(item.id);
+ else data.ownedAccessories.push(item.id);
+
+ render();
+ document.getElementById("shopStatus").textContent=item.name+"を購入しました！";
+}
+
+function renderWardrobe(){
+ const box=document.getElementById("wardrobe");
+ box.innerHTML="";
+
+ CHARACTERS.filter(x=>data.owned.includes(x.id)).forEach(item=>{
+  const btn=document.createElement("button");
+  btn.className="item";
+
+  const img=document.createElement("img");
+  img.src=IMAGES[item.id];
+  img.alt=item.name;
+  img.onerror=()=>{img.style.display="none";};
+
+  const name=document.createElement("strong");
+  name.textContent=item.name;
+  btn.append(img,name);
+
+  if(item.id===data.current)btn.style.border="2px solid #b995d0";
+  btn.onclick=()=>{data.current=item.id;render();};
+  box.appendChild(btn);
+ });
+}
+
+function renderOwnedAccessories(){
+ const box=document.getElementById("ownedAccessories");
+ box.innerHTML="";
+ const owned=ACCESSORIES.filter(x=>data.ownedAccessories.includes(x.id));
+
+ if(!owned.length){
+  box.innerHTML="<p class='muted'>まだアクセサリーがありません。ショップで購入してね！</p>";
+  return;
+ }
+
+ owned.forEach(item=>{
+  const btn=document.createElement("button");
+  btn.className="emojiBtn";
+  btn.textContent=item.emoji;
+  btn.title=item.name;
+
+  btn.onclick=()=>{
+   const newItem={id:"p"+Date.now()+Math.random(),emoji:item.emoji,x:50,y:30,size:42};
+   data.placed.push(newItem);
+   data.selected=newItem.id;
+   render();
+  };
+  box.appendChild(btn);
+ });
+}
+
+function renderAccessories(id){
+ const layer=document.getElementById(id);
+ layer.innerHTML="";
+
+ data.placed.forEach(item=>{
+  const el=document.createElement("div");
+  el.className="accessory";
+  if(item.id===data.selected)el.classList.add("selected");
+  el.textContent=item.emoji;
+  el.style.left=item.x+"%";
+  el.style.top=item.y+"%";
+  el.style.fontSize=item.size+"px";
+  el.dataset.id=item.id;
+  layer.appendChild(el);
+ });
+}
+
+function renderSelection(){
+ const item=data.placed.find(x=>x.id===data.selected);
+ document.getElementById("selectedInfo").textContent=item?item.emoji+"を選択中":"アクセサリーをタップしてね。";
+ document.getElementById("sizeRange").value=item?item.size:42;
+}
+
+function findPlaced(id){return data.placed.find(x=>x.id===id);}
+
+["homeAccessories","dressAccessories"].forEach(id=>{
+ const layer=document.getElementById(id);
+ layer.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".accessory");
+  if(!el)return;
+  e.preventDefault();
+  data.selected=el.dataset.id;
+  drag={id:el.dataset.id,stage:layer.parentElement};
+  renderAccessories("homeAccessories");
+  renderAccessories("dressAccessories");
+  renderSelection();
+ });
+});
+
+window.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ const item=findPlaced(drag.id);
+ if(!item)return;
+ const rect=drag.stage.getBoundingClientRect();
+ item.x=Math.max(2,Math.min(98,(e.clientX-rect.left)/rect.width*100));
+ item.y=Math.max(2,Math.min(98,(e.clientY-rect.top)/rect.height*100));
+ renderAccessories("homeAccessories");
+ renderAccessories("dressAccessories");
+});
+
+window.addEventListener("pointerup",()=>{
+ if(drag){drag=null;save();}
+});
+
+document.getElementById("sizeRange").oninput=e=>{
+ const item=findPlaced(data.selected);
+ if(!item)return;
+ item.size=Number(e.target.value);
+ renderAccessories("homeAccessories");
+ renderAccessories("dressAccessories");
+ renderSelection();
+};
+
+document.getElementById("removeAccessory").onclick=()=>{
+ data.placed=data.placed.filter(x=>x.id!==data.selected);
+ data.selected=null;
+ render();
+};
+
+document.getElementById("clearAccessories").onclick=()=>{
+ if(!confirm("アクセサリーを全部外しますか？"))return;
+ data.placed=[];
+ data.selected=null;
+ render();
+};
+
+document.getElementById("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:"MY_STEP",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="MY_STEP_共有データ.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("shareStatus").textContent="書き出しました！";
+};
+
+document.getElementById("importFile").onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  const obj=JSON.parse(await file.text());
+  if(obj.app!=="MY_STEP"||!obj.data||typeof obj.data!=="object")throw new Error();
+  const incoming=obj.data;
+  if(!Array.isArray(incoming.owned)||!Array.isArray(incoming.ownedAccessories)||!Array.isArray(incoming.placed))throw new Error();
+  if(!confirm("現在のデータを置き換えますか？"))return;
+
+  data={...DEFAULT,...incoming};
+  data.steps=Number.isSafeInteger(data.steps)&&data.steps>=0?data.steps:0;
+  data.points=Number.isSafeInteger(data.points)&&data.points>=0?data.points:0;
+  data.todaySteps=Number.isSafeInteger(data.todaySteps)&&data.todaySteps>=0?data.todaySteps:0;
+  data.stepDate=todayKey();
+  data.owned=[...new Set(["white",...data.owned.filter(id=>CHARACTERS.some(x=>x.id===id))])];
+  data.ownedAccessories=[...new Set(data.ownedAccessories.filter(id=>ACCESSORIES.some(x=>x.id===id)))];
+  data.placed=data.placed.filter(x=>x&&typeof x.id==="string"&&typeof x.emoji==="string")
+   .map(x=>({id:x.id,emoji:x.emoji,x:clamp(Number(x.x)||50,2,98),y:clamp(Number(x.y)||30,2,98),size:clamp(Number(x.size)||42,20,100)}));
+  if(!CHARACTERS.some(x=>x.id===data.current)||!data.owned.includes(data.current))data.current="white";
+  if(!data.placed.some(x=>x.id===data.selected))data.selected=null;
+  render();
+  document.getElementById("shareStatus").textContent="読み込みました！";
+ }catch(err){
+  alert("MY STEPの共有ファイルを選択してください。");
+ }
+ e.target.value="";
+};
+
+render();
+</script>
+</body>
+</html>
